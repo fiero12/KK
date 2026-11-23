@@ -82,7 +82,7 @@ type Order struct {
 }
 
 //интерфейс slog.LogValuer
-func (order *Order)Logvalue() slog.Value{
+func (order Order)Logvalue() slog.Value{
 	return slog.GroupValue(
 			slog.String("ID: ", order.ID.String()),
 			slog.String("Side: ", order.Side.String()),
@@ -93,6 +93,18 @@ func (order *Order)Logvalue() slog.Value{
 			slog.String("Symbo: ", order.Symbo),
 			slog.String("TraderID: ", order.TraderID.String()),
 			slog.String("Updated at: ", order.UpdatedAt.String()))
+}
+
+func (order *Order) Fill(count float64){// функция которая видоизменяет filled
+	order.Filled += count
+	order.UpdatedAt = time.Now().UTC() 
+//в будущем учесть погрешности
+//которые возникает с float64 при арифметических операциях
+	if order.Filled >= order.Quantity{
+		order.Status = OrderStatusFilled
+	}else{
+		order.Status = OrderStatusPartiallyFilled
+	}
 }
 
 func (order *Order) Remaining() float64 {
